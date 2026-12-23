@@ -1,0 +1,57 @@
+@tailwind base;
+@tailwind components;
+@tailwind utilities;
+
+@layer base {
+  html {
+    scroll-behavior: smooth;
+    background-color: #090909;
+    color: #ffffff;
+  }
+
+  body {
+    font-family: 'Plus Jakarta Sans', Inter, sans-serif;
+    overflow-x: hidden;
+  }
+}
+
+.portfolio-display-text {
+  background: linear-gradient(180deg, #ef232c 0%, #b9161e 50%, rgba(20, 4, 5, 0.2) 100%);
+  -webkit-background-clip: text;
+  -webkit-text-fill-color: transparent;
+  background-clip: text;
+}
+
+.quote-card-gradient {
+  background: linear-gradient(160deg, #2d0709 0%, #5c0c10 48%, #881219 100%);
+}
+
+/* Subtle editorial dot grid */
+.grain-overlay {
+  background-image: radial-gradient(rgba(255, 255, 255, 0.045) 1px, transparent 0);
+  background-size: 24px 24px;
+}
+
+/* Crimson studio halo behind 3D hero sculpture */
+.hero-studio-glow {
+  background: radial-gradient(
+    circle at 50% 48%,
+    rgba(239, 35, 44, 0.26) 0%,
+    rgba(165, 17, 24, 0.1) 38%,
+    rgba(9, 9, 9, 0) 70%
+  );
+}
+
+@keyframes eq-pulse {
+  0%, 100% {
+    transform: scaleY(0.55);
+  }
+  50% {
+    transform: scaleY(1);
+  }
+}
+
+.animate-eq {
+  transform-origin: bottom;
+  animation: eq-pulse 1.4s ease-in-out infinite;
+}
