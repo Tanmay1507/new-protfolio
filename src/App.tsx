@@ -5,6 +5,7 @@ import { ScrollTrigger } from 'gsap/ScrollTrigger';
 import { Menu, Sparkles, X } from 'lucide-react';
 import { PROFILE, ProjectItem } from './data/resume';
 import { ProjectModal } from './components/ProjectModal';
+import { BotGuideDock } from './components/BotGuideDock';
 import { HomePage, PageId } from './pages/HomePage';
 import { ProjectsPage } from './pages/ProjectsPage';
 import { ExperiencePage } from './pages/ExperiencePage';
@@ -234,6 +235,9 @@ export function App() {
 
       {/* Project Detail Modal */}
       <ProjectModal project={selectedProject} onClose={() => setSelectedProject(null)} />
+
+      {/* Compact Non-Overlapping Bot Guide Dock */}
+      <BotGuideDock activeSection={activeSection} onNavigate={scrollToSection} />
     </div>
   );
 }

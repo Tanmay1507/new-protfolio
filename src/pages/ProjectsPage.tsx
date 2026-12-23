@@ -94,7 +94,7 @@ export function ProjectsPage({
       >
         <div>
           <div className="text-[10px] font-bold tracking-[0.22em] uppercase text-[#EF232C]">
-            01 // SELECTED ENGINEERING WORK
+            02 // SELECTED ENGINEERING WORK
           </div>
           <h2 className="mt-2 font-display text-5xl md:text-7xl tracking-wide uppercase text-white leading-none">
             PROJECTS

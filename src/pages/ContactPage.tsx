@@ -83,7 +83,7 @@ export function ContactPage() {
     >
       <div ref={headerRef} className="border-b border-white/[0.08] pb-8">
         <div className="text-[10px] font-bold tracking-[0.22em] uppercase text-[#EF232C]">
-          03 // GET IN TOUCH
+          04 // GET IN TOUCH
         </div>
         <h2 className="mt-2 font-display text-5xl md:text-7xl tracking-wide uppercase text-white leading-[0.92]">
           LET&apos;S WORK TOGETHER

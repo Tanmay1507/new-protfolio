@@ -1,4 +1,4 @@
-import { useMemo, useRef, useState } from 'react';
+import { useEffect, useMemo, useRef, useState } from 'react';
 import { Canvas, useFrame } from '@react-three/fiber';
 import { Float, Sparkles } from '@react-three/drei';
 import * as THREE from 'three';
@@ -57,8 +57,9 @@ function LaptopModel({ hovered }: { hovered: boolean }) {
   const groupRef = useRef<THREE.Group>(null);
   const screenTexture = useMemo(() => createScreenTexture(), []);
 
-  useFrame((state, delta) => {
+  useFrame((state, rawDelta) => {
     if (!groupRef.current) return;
+    const delta = Math.min(rawDelta, 0.05);
     const t = state.clock.getElapsedTime();
     const targetY = -0.55 + state.pointer.x * 0.28 + Math.sin(t * 0.8) * 0.05;
     const targetX = 0.2 + state.pointer.y * 0.1 + (hovered ? -0.05 : 0);
@@ -112,15 +113,43 @@ function LaptopModel({ hovered }: { hovered: boolean }) {
 }
 
 export function FooterLaptop3D() {
+  const containerRef = useRef<HTMLDivElement>(null);
   const [hovered, setHovered] = useState(false);
+  const [inView, setInView] = useState(true);
+  const [tabVisible, setTabVisible] = useState(() => !document.hidden);
+
+  useEffect(() => {
+    const onVisibilityChange = () => setTabVisible(!document.hidden);
+    document.addEventListener('visibilitychange', onVisibilityChange);
+    return () => document.removeEventListener('visibilitychange', onVisibilityChange);
+  }, []);
+
+  useEffect(() => {
+    const el = containerRef.current;
+    if (!el) return;
+    const observer = new IntersectionObserver(
+      ([entry]) => setInView(entry.isIntersecting),
+      { threshold: 0.05 }
+    );
+    observer.observe(el);
+    return () => observer.disconnect();
+  }, []);
+
+  const isActive = inView && tabVisible;
 
   return (
     <div
+      ref={containerRef}
       className="w-full h-full cursor-pointer"
       onPointerEnter={() => setHovered(true)}
       onPointerLeave={() => setHovered(false)}
     >
-      <Canvas camera={{ position: [0, 0.9, 4.4], fov: 36 }} dpr={[1, 2]} gl={{ alpha: true, antialias: true }}>
+      <Canvas
+        frameloop={isActive ? 'always' : 'demand'}
+        camera={{ position: [0, 0.9, 4.4], fov: 36 }}
+        dpr={[1, 2]}
+        gl={{ alpha: true, antialias: true }}
+      >
         <ambientLight intensity={0.45} />
         <directionalLight position={[3, 4, 4]} intensity={1.9} color="#ffffff" />
         <pointLight position={[-2, 1, 2]} intensity={hovered ? 3.2 : 2.2} color="#ef232c" />

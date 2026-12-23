@@ -119,7 +119,7 @@ export function ExperiencePage() {
         className="px-6 md:px-12 xl:px-16 py-12 border-b border-white/[0.08]"
       >
         <div className="text-[10px] font-bold tracking-[0.22em] uppercase text-[#EF232C]">
-          02 // CAREER, EDUCATION &amp; CAPABILITIES
+          03 // CAREER, EDUCATION &amp; CAPABILITIES
         </div>
         <h2 className="mt-2 font-display text-5xl md:text-7xl tracking-wide uppercase text-white leading-none">
           EXPERIENCE &amp; STACK

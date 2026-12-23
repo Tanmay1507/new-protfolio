@@ -3,7 +3,7 @@ import gsap from 'gsap';
 import { ScrollTrigger } from 'gsap/ScrollTrigger';
 import { ArrowDown, ArrowRight, Globe, Sparkles } from 'lucide-react';
 import { PROFILE } from '../data/resume';
-import { HeroScene3D } from '../components/HeroScene3D';
+import { HeroBot3D } from '../components/HeroBot3D';
 
 gsap.registerPlugin(ScrollTrigger);
 
@@ -18,77 +18,46 @@ export function HomePage({ onNavigate }: { onNavigate: (page: PageId) => void })
 
   useEffect(() => {
     const ctx = gsap.context(() => {
-      // Initial entrance timeline
+      // Initial entrance animation (runs once on load, never touches scroll scrub)
       const tl = gsap.timeline({ defaults: { ease: 'power3.out' } });
-      tl.fromTo(
-        displayWordRef.current,
-        { opacity: 0, scale: 0.94, y: 24 },
-        { opacity: 1, scale: 1, y: 0, duration: 0.9 }
-      )
-        .fromTo(
-          leftColRef.current,
-          { opacity: 0, y: 36 },
-          { opacity: 1, y: 0, duration: 0.75 },
-          '-=0.55'
-        )
-        .fromTo(
-          center3DRef.current,
-          { opacity: 0, scale: 0.9 },
-          { opacity: 1, scale: 1, duration: 0.85 },
-          '-=0.65'
-        )
-        .fromTo(
-          rightColRef.current,
-          { opacity: 0, y: 36 },
-          { opacity: 1, y: 0, duration: 0.75 },
-          '-=0.65'
-        );
+      tl.from(displayWordRef.current, { opacity: 0, scale: 0.95, y: 20, duration: 0.8 })
+        .from(leftColRef.current, { opacity: 0, y: 28, duration: 0.7 }, '-=0.5')
+        .from(center3DRef.current, { opacity: 0, scale: 0.92, duration: 0.8 }, '-=0.6')
+        .from(rightColRef.current, { opacity: 0, y: 28, duration: 0.7 }, '-=0.6');
 
-      // GSAP Showcase-style scroll scrub parallax
+      // Pure transform parallax on scroll (never overrides opacity)
       gsap.to(displayWordRef.current, {
-        y: 110,
-        scale: 1.12,
-        opacity: 0.15,
+        y: 90,
+        scale: 1.08,
         ease: 'none',
+        immediateRender: false,
         scrollTrigger: {
           trigger: sectionRef.current,
-          start: 'top top',
+          start: 'top 73px',
           end: 'bottom top',
           scrub: 1,
         },
       });
 
       gsap.to(leftColRef.current, {
-        y: -55,
-        opacity: 0.25,
+        y: -40,
         ease: 'none',
+        immediateRender: false,
         scrollTrigger: {
           trigger: sectionRef.current,
-          start: 'top top',
+          start: 'top 73px',
           end: 'bottom top',
           scrub: 1,
         },
       });
 
-      gsap.to(center3DRef.current, {
-        y: 45,
-        scale: 0.86,
-        ease: 'none',
-        scrollTrigger: {
-          trigger: sectionRef.current,
-          start: 'top top',
-          end: 'bottom top',
-          scrub: 1.2,
-        },
-      });
-
       gsap.to(rightColRef.current, {
-        y: -70,
-        opacity: 0.25,
+        y: -50,
         ease: 'none',
+        immediateRender: false,
         scrollTrigger: {
           trigger: sectionRef.current,
-          start: 'top top',
+          start: 'top 73px',
           end: 'bottom top',
           scrub: 1,
         },
@@ -152,14 +121,14 @@ export function HomePage({ onNavigate }: { onNavigate: (page: PageId) => void })
           </div>
         </div>
 
-        {/* Centerpiece Interactive 3D Sculpture */}
+        {/* Centerpiece Interactive 3D Developer Bot */}
         <div
           ref={center3DRef}
           className="lg:col-span-5 h-[340px] sm:h-[400px] lg:h-[470px] xl:h-[520px] order-1 lg:order-2 relative"
         >
-          <HeroScene3D />
+          <HeroBot3D />
           <div className="pointer-events-none absolute bottom-2 left-1/2 -translate-x-1/2 text-[10px] tracking-[0.22em] uppercase text-neutral-500 whitespace-nowrap">
-            Drag to rotate 3D core
+            Drag to rotate 3D bot
           </div>
         </div>
 
