@@ -3,13 +3,13 @@ import { AnimatePresence, motion } from 'framer-motion';
 import gsap from 'gsap';
 import { ScrollTrigger } from 'gsap/ScrollTrigger';
 import { Menu, Sparkles, X } from 'lucide-react';
-import { PROFILE, ProjectItem } from './data/resume';
-import { ProjectModal } from './components/ProjectModal';
+import { PROFILE, PROJECTS, ProjectItem } from './data/resume';
 import { BotGuideDock } from './components/BotGuideDock';
 import { HomePage, PageId } from './pages/HomePage';
 import { ProjectsPage } from './pages/ProjectsPage';
 import { ExperiencePage } from './pages/ExperiencePage';
 import { ContactPage } from './pages/ContactPage';
+import { ProjectDetailPage } from './pages/ProjectDetailPage';
 
 gsap.registerPlugin(ScrollTrigger);
 
@@ -20,23 +20,66 @@ const NAV_ITEMS: { id: PageId; num: string; label: string }[] = [
   { id: 'contact', num: '04', label: 'CONTACT' },
 ];
 
+function getProjectFromHash(): ProjectItem | null {
+  const hash = window.location.hash;
+  if (hash.startsWith('#project/')) {
+    const id = hash.replace('#project/', '');
+    return PROJECTS.find((p) => p.id === id) ?? null;
+  }
+  return null;
+}
+
 export function App() {
   const [activeSection, setActiveSection] = useState<PageId>('home');
   const [mobileMenuOpen, setMobileMenuOpen] = useState(false);
-  const [selectedProject, setSelectedProject] = useState<ProjectItem | null>(null);
+  const [selectedProject, setSelectedProject] = useState<ProjectItem | null>(getProjectFromHash);
   const [mousePos, setMousePos] = useState({ x: -500, y: -500 });
   const progressBarRef = useRef<HTMLDivElement>(null);
 
+  const openProjectPage = (project: ProjectItem) => {
+    setSelectedProject(project);
+    setActiveSection('projects');
+    window.history.pushState(null, '', `#project/${project.id}`);
+  };
+
+  const closeProjectPage = () => {
+    setSelectedProject(null);
+    window.history.pushState(null, '', '#projects');
+    requestAnimationFrame(() => {
+      const el = document.getElementById('projects');
+      if (el) el.scrollIntoView({ behavior: 'smooth', block: 'start' });
+    });
+  };
+
   const scrollToSection = (id: PageId) => {
     setMobileMenuOpen(false);
+    if (selectedProject) {
+      setSelectedProject(null);
+      window.history.pushState(null, '', `#${id}`);
+      requestAnimationFrame(() => {
+        const el = document.getElementById(id);
+        if (el) el.scrollIntoView({ behavior: 'smooth', block: 'start' });
+      });
+      return;
+    }
     const el = document.getElementById(id);
     if (el) {
       el.scrollIntoView({ behavior: 'smooth', block: 'start' });
     }
   };
 
+  // Sync browser Back/Forward with #project/<id>
+  useEffect(() => {
+    const onHashChange = () => {
+      setSelectedProject(getProjectFromHash());
+    };
+    window.addEventListener('hashchange', onHashChange);
+    return () => window.removeEventListener('hashchange', onHashChange);
+  }, []);
+
   // GSAP global scroll progress bar
   useEffect(() => {
+    if (selectedProject) return;
     const ctx = gsap.context(() => {
       if (progressBarRef.current) {
         gsap.fromTo(
@@ -56,10 +99,11 @@ export function App() {
       }
     });
     return () => ctx.revert();
-  }, []);
+  }, [selectedProject]);
 
   // Scroll-spy to highlight active section in navbar as you scroll
   useEffect(() => {
+    if (selectedProject) return;
     const sections = NAV_ITEMS.map((item) => document.getElementById(item.id)).filter(
       Boolean
     ) as HTMLElement[];
@@ -77,7 +121,7 @@ export function App() {
 
     sections.forEach((sec) => observer.observe(sec));
     return () => observer.disconnect();
-  }, []);
+  }, [selectedProject]);
 
   useEffect(() => {
     const handleMove = (e: MouseEvent) => {
@@ -101,11 +145,12 @@ export function App() {
       <div className="relative z-10 w-full flex-1 flex flex-col">
         {/* ================= STICKY SCROLL-SPY NAVBAR ================= */}
         <header className="sticky top-0 z-40 bg-[#090909]/90 backdrop-blur-md border-b border-white/[0.08] px-6 md:px-12 xl:px-16 py-4 flex items-center justify-between">
-          {/* GSAP Scrubbed Scroll Progress Bar */}
-          <div
-            ref={progressBarRef}
-            className="pointer-events-none absolute left-0 right-0 bottom-0 h-[2px] bg-[#EF232C] origin-left"
-          />
+          {!selectedProject && (
+            <div
+              ref={progressBarRef}
+              className="pointer-events-none absolute left-0 right-0 bottom-0 h-[2px] bg-[#EF232C] origin-left"
+            />
+          )}
 
           <button
             type="button"
@@ -123,7 +168,7 @@ export function App() {
           {/* Desktop Navigation */}
           <nav className="hidden md:flex items-center gap-7">
             {NAV_ITEMS.map((item) => {
-              const active = activeSection === item.id;
+              const active = selectedProject ? item.id === 'projects' : activeSection === item.id;
               return (
                 <button
                   key={item.id}
@@ -180,7 +225,7 @@ export function App() {
             >
               <div className="px-6 py-4 flex flex-col gap-3">
                 {NAV_ITEMS.map((item) => {
-                  const active = activeSection === item.id;
+                  const active = selectedProject ? item.id === 'projects' : activeSection === item.id;
                   return (
                     <button
                       key={item.id}
@@ -203,12 +248,22 @@ export function App() {
           )}
         </AnimatePresence>
 
-        {/* ================= FULL-SCREEN GSAP SCROLL SECTIONS ================= */}
+        {/* ================= MAIN CONTENT OR DEDICATED PROJECT PAGE ================= */}
         <main className="flex-1">
-          <HomePage onNavigate={scrollToSection} />
-          <ProjectsPage onSelectProject={(p) => setSelectedProject(p)} />
-          <ExperiencePage />
-          <ContactPage />
+          {selectedProject ? (
+            <ProjectDetailPage
+              project={selectedProject}
+              onBack={closeProjectPage}
+              onSelectProject={openProjectPage}
+            />
+          ) : (
+            <>
+              <HomePage onNavigate={scrollToSection} />
+              <ProjectsPage onSelectProject={openProjectPage} />
+              <ExperiencePage />
+              <ContactPage />
+            </>
+          )}
         </main>
 
         {/* ================= COMPACT PERSISTENT FOOTER BAR ================= */}
@@ -223,7 +278,9 @@ export function App() {
                 type="button"
                 onClick={() => scrollToSection(item.id)}
                 className={`hover:text-white transition-colors ${
-                  activeSection === item.id ? 'text-[#EF232C]' : ''
+                  (selectedProject ? item.id === 'projects' : activeSection === item.id)
+                    ? 'text-[#EF232C]'
+                    : ''
                 }`}
               >
                 {item.label}
@@ -232,9 +289,6 @@ export function App() {
           </div>
         </footer>
       </div>
-
-      {/* Project Detail Modal */}
-      <ProjectModal project={selectedProject} onClose={() => setSelectedProject(null)} />
 
       {/* Compact Non-Overlapping Bot Guide Dock */}
       <BotGuideDock activeSection={activeSection} onNavigate={scrollToSection} />

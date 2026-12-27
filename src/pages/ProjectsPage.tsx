@@ -7,14 +7,35 @@ import { ProjectCardVisual } from '../components/ProjectCardVisual';
 
 gsap.registerPlugin(ScrollTrigger);
 
-const FILTERS = ['ALL', 'AI / LLM', 'FULL-STACK', 'PYTHON'] as const;
+const FILTERS = ['ALL', 'AI / LLM', 'FULL-STACK', 'TOOLS & APPS'] as const;
 type FilterType = (typeof FILTERS)[number];
 
 function matchesFilter(project: ProjectItem, filter: FilterType) {
   if (filter === 'ALL') return true;
-  if (filter === 'AI / LLM') return project.id === 'pithra' || project.id === 'vscode-fork' || project.id === 'jarvis';
-  if (filter === 'FULL-STACK') return project.id === 'pithra' || project.id === 'vscode-fork';
-  if (filter === 'PYTHON') return project.id === 'jarvis';
+  if (filter === 'AI / LLM') {
+    return (
+      project.id === 'pithra' ||
+      project.id === 'vscode-fork' ||
+      project.id === 'jarvis' ||
+      project.id === 'ai-quiz'
+    );
+  }
+  if (filter === 'FULL-STACK') {
+    return (
+      project.id === 'pithra' ||
+      project.id === 'ai-quiz' ||
+      project.id === 'e2ee-chat' ||
+      project.id === 'college-erp'
+    );
+  }
+  if (filter === 'TOOLS & APPS') {
+    return (
+      project.id === 'vscode-fork' ||
+      project.id === 'jarvis' ||
+      project.id === 'stock-market' ||
+      project.id === 'chrome-home'
+    );
+  }
   return true;
 }
 
@@ -24,7 +45,9 @@ export function ProjectsPage({
   onSelectProject: (project: ProjectItem) => void;
 }) {
   const [activeFilter, setActiveFilter] = useState<FilterType>('ALL');
+  const [showAll, setShowAll] = useState(false);
   const filtered = PROJECTS.filter((p) => matchesFilter(p, activeFilter));
+  const visibleProjects = showAll ? filtered : filtered.slice(0, 3);
 
   const sectionRef = useRef<HTMLElement>(null);
   const headerRef = useRef<HTMLDivElement>(null);
@@ -49,33 +72,21 @@ export function ProjectsPage({
 
       gsap.fromTo(
         '.gsap-project-card',
-        { opacity: 0, y: 70, scale: 0.94 },
+        { opacity: 0, y: 50, scale: 0.96 },
         {
           opacity: 1,
           y: 0,
           scale: 1,
-          duration: 0.85,
-          stagger: 0.14,
+          duration: 0.75,
+          stagger: 0.1,
           ease: 'power3.out',
           scrollTrigger: {
             trigger: '.gsap-projects-grid',
-            start: 'top 80%',
+            start: 'top 82%',
             once: true,
           },
         }
       );
-
-      // Subtle continuous scrub parallax on middle card
-      gsap.to('.gsap-project-card-1', {
-        y: -26,
-        ease: 'none',
-        scrollTrigger: {
-          trigger: '.gsap-projects-grid',
-          start: 'top bottom',
-          end: 'bottom top',
-          scrub: 1,
-        },
-      });
     }, sectionRef);
 
     return () => ctx.revert();
@@ -138,8 +149,8 @@ export function ProjectsPage({
       </div>
 
       {/* Detailed Project Cards */}
-      <div className="gsap-projects-grid mt-8 grid grid-cols-1 lg:grid-cols-3 gap-6">
-        {filtered.map((project, idx) => (
+      <div className="gsap-projects-grid mt-8 grid grid-cols-1 md:grid-cols-2 lg:grid-cols-3 gap-6">
+        {visibleProjects.map((project, idx) => (
           <div
             key={project.id}
             className={`gsap-project-card gsap-project-card-${idx} group flex flex-col justify-between border border-white/[0.08] bg-white/[0.01] hover:border-[#EF232C]/60 transition-colors`}
@@ -202,6 +213,26 @@ export function ProjectsPage({
           </div>
         ))}
       </div>
+
+      {/* Read More / Show Less Toggle */}
+      {filtered.length > 3 && (
+        <div className="mt-10 flex justify-center">
+          <button
+            type="button"
+            onClick={() => setShowAll((prev) => !prev)}
+            className="group inline-flex items-center gap-3 border border-white/15 hover:border-[#EF232C] bg-white/[0.02] hover:bg-[#D91E26]/10 px-6 py-3 text-[11px] font-semibold tracking-[0.2em] uppercase text-white transition-colors"
+          >
+            <span>
+              {showAll ? 'Show Less' : `Read More Projects (${filtered.length - 3} more)`}
+            </span>
+            <ArrowRight
+              className={`h-3.5 w-3.5 text-[#EF232C] transition-transform duration-300 ${
+                showAll ? '-rotate-90' : 'rotate-90'
+              }`}
+            />
+          </button>
+        </div>
+      )}
     </section>
   );
 }
